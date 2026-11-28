@@ -1,6 +1,6 @@
-# 🐳 Petunjuk Menjalankan LMS UKRI Menggunakan Docker
+# 🐳 Petunjuk Menjalankan LMSKU Menggunakan Docker
 
-Dokumentasi ini menjelaskan langkah-langkah untuk menjalankan aplikasi **LMS UKRI (Universitas Kebangsaan Republik Indonesia)** yang terintegrasi (Laravel 13, Inertia.js Vue 3, PostgreSQL 16, Nginx, PHP-FPM 8.4) secara terisolasi dan mudah di dalam container Docker.
+Dokumentasi ini menjelaskan langkah-langkah untuk menjalankan aplikasi **LMSKU (Universitas Kebangsaan Republik Indonesia)** yang terintegrasi (Laravel 13, Inertia.js Vue 3, PostgreSQL 16, Nginx, PHP-FPM 8.4) secara terisolasi dan mudah di dalam container Docker.
 
 ---
 
@@ -28,19 +28,6 @@ Container akan secara otomatis:
 
 Setelah container aktif, buka browser Anda dan akses:
 👉 **http://localhost:8000**
-
----
-
-## 🔑 Akun Bawaan (Default Credentials)
-
-Semua akun menggunakan password default: **`password`**
-
-| Role | Email | Password | Deskripsi |
-| :--- | :--- | :--- | :--- |
-| **Super Administrator** | `superadmin@ukri.ac.id` | `password` | Super Administrator (PUSDATIN UKRI) |
-| **Administrator IT / BAAK** | `admin@ukri.ac.id` | `password` | Administrator BAAK & Sistem Informasi |
-| **Dosen Pengampu** | `dosen@ukri.ac.id` | `password` | Dosen Teknik Informatika |
-| **Mahasiswa Utama** | `mahasiswa@ukri.ac.id` | `password` | Mahasiswa Kelas Pemrograman Web |
 
 ---
 

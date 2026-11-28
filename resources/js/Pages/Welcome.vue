@@ -243,7 +243,7 @@ const faqs = [
 </script>
 
 <template>
-    <Head title="LMS - Universitas Kebangsaan Republik Indonesia" />
+    <Head title="LMSKU - Universitas Kebangsaan Republik Indonesia" />
 
     <!-- Pure Merah Putih Premium Layout -->
     <div class="min-h-screen bg-white text-slate-900 font-sans antialiased selection:bg-red-600 selection:text-white">

@@ -40,10 +40,7 @@ const mobileMenuOpen = ref(false);
                     <div class="flex flex-col min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span class="text-lg sm:text-2xl font-black tracking-tight text-slate-900">
-                                LMS
-                            </span>
-                            <span class="text-lg sm:text-2xl font-black tracking-tight text-red-600">
-                                UKRI
+                                LMS<span class="text-red-600">KU</span>
                             </span>
                             <span class="hidden sm:inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-red-100 text-red-700 ml-1">
                                 Portal Akses

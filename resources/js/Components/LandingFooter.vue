@@ -15,7 +15,7 @@
                         />
                         <div>
                             <span class="text-lg font-black text-slate-900 block leading-tight">
-                                LMS <span class="text-red-600">UKRI</span>
+                                LMS<span class="text-red-600">KU</span>
                             </span>
                             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                                 Universitas Kebangsaan Republik Indonesia
@@ -54,7 +54,7 @@
 
             <div class="mt-12 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
                 <p>© 2026 Universitas Kebangsaan Republik Indonesia (UKRI). All rights reserved.</p>
-                <p class="font-bold text-red-600">LMS UKRI v1.0 • Pembelajaran Digital Merah Putih</p>
+                <p class="font-bold text-red-600">LMSKU v1.0 • Pembelajaran Digital Merah Putih</p>
             </div>
         </div>
     </footer>

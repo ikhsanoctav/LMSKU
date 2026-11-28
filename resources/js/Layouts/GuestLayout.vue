@@ -42,7 +42,7 @@ defineProps({
                         </Link>
                         <div class="text-center">
                             <h1 class="text-2xl font-black text-slate-900 tracking-tight drop-shadow-sm">
-                                LMS <span class="text-red-600">UKRI</span>
+                                LMS<span class="text-red-600">KU</span>
                             </h1>
                             <p class="text-xs font-bold text-slate-700 uppercase tracking-wider mt-0.5 drop-shadow-sm">
                                 Universitas Kebangsaan Republik Indonesia

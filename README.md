@@ -1,4 +1,4 @@
-# 🎓 LMS UKRI - Learning Management System
+# 🎓 LMSKU - Learning Management System
 ### Universitas Kebangsaan Republik Indonesia
 
 [![Laravel Version](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
@@ -11,9 +11,9 @@
 
 ---
 
-## 📖 Tentang LMS UKRI
+## 📖 Tentang LMSKU
 
-**LMS UKRI** adalah platform *Learning Management System* modern yang dibangun untuk civitas akademika **Universitas Kebangsaan Republik Indonesia (UKRI)**. Platform ini menghubungkan kegiatan perkuliahan daring dan luring secara terpusat, dengan integrasi REST API 2-arah ke sistem **SIAKAD UKRI** untuk otomatisasi data perwalian, sinkronisasi KRS mahasiswa, penjadwalan ruang kuliah, serta pengiriman nilai akhir semester.
+**LMSKU** adalah platform *Learning Management System* modern yang dibangun untuk civitas akademika **Universitas Kebangsaan Republik Indonesia (UKRI)**. Platform ini menghubungkan kegiatan perkuliahan daring dan luring secara terpusat, dengan integrasi REST API 2-arah ke sistem **SIAKAD UKRI** untuk otomatisasi data perwalian, sinkronisasi KRS mahasiswa, penjadwalan ruang kuliah, serta pengiriman nilai akhir semester.
 
 Aplikasi ini menggunakan arsitektur **Single Page Application (SPA)** berbasis **Laravel + Inertia.js + Vue 3**, memberikan pengalaman pengguna yang cepat, reaktif, dan intuitif tanpa *page reload*.
 
@@ -23,7 +23,7 @@ Aplikasi ini menggunakan arsitektur **Single Page Application (SPA)** berbasis *
 
 Berikut adalah dokumentasi visual fitur-fitur utama sistem yang telah aktif dan berjalan:
 
-| **Portal Beranda LMS UKRI** | **Portal Autentikasi & Login Multi-Role** |
+| **Portal Beranda LMSKU** | **Portal Autentikasi & Login Multi-Role** |
 |:---:|:---:|
 | ![Portal Beranda](docs/screenshots/01-landing-page.png) | ![Portal Login](docs/screenshots/02-portal-login.png) |
 | *Halaman Beranda & Informasi Perkuliahan Terpadu UKRI* | *Sistem Otentikasi Terintegrasi untuk 5 Peran Pengguna* |
@@ -108,22 +108,6 @@ Sistem mengadopsi kontrol akses berbasis peran (*Role-Based Access Control*):
 
 ---
 
-## 🔑 Akun Demo Bawaan (Default Credentials)
-
-Semua akun default menggunakan password: `password`
-
-| Peran (Role) | Nama Akun | Email Login | Password |
-|:---|:---|:---|:---|
-| **Super Admin** | Super Administrator PUSDATIN | `superadmin@ukri.ac.id` | `password` |
-| **Admin IT / BAAK** | Administrator IT & BAAK UKRI | `admin@ukri.ac.id` | `password` |
-| **Bagian Akademik** | Staf Layanan Akademik UKRI | `akademik@ukri.ac.id` | `password` |
-| **Tata Usaha (TU)** | Staf Tata Usaha FAST UKRI | `tu@ukri.ac.id` | `password` |
-| **Dosen Pengampu** | Dr. Ir. H. Ahmad Fauzi, M.T. | `dosen@ukri.ac.id` | `password` |
-| **Dosen Pengampu** | Budi Hartono, S.T., M.Kom. | `dosen.budi@ukri.ac.id` | `password` |
-| **Mahasiswa** | Mahasiswa Utama (NPM: 2210631170000) | `mahasiswa@ukri.ac.id` | `password` |
-
----
-
 ## 🛠️ Arsitektur & Teknologi (Tech Stack)
 
 - **Backend**: [Laravel 12](https://laravel.com) / PHP 8.4+
@@ -151,7 +135,7 @@ cp .env.example .env
 ```
 Sesuaikan konfigurasi database dan API SIAKAD pada `.env`:
 ```dotenv
-APP_NAME="LMS UKRI"
+APP_NAME="LMSKU"
 APP_URL=http://127.0.0.1:8000
 
 DB_CONNECTION=sqlite
@@ -217,7 +201,7 @@ vendor/bin/phpunit
 
 ## 📡 Dokumentasi Endpoint REST API SIAKAD
 
-LMS UKRI mengonsumsi endpoint berikut dari layanan **SIAKAD-UKRI**:
+LMSKU mengonsumsi endpoint berikut dari layanan **SIAKAD-UKRI**:
 
 | Method | Endpoint | Fungsi |
 |:---:|:---|:---|

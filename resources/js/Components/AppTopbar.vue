@@ -36,7 +36,7 @@ defineEmits(['toggle-sidebar']);
             <!-- Campus & System Badge -->
             <div class="hidden sm:flex items-center gap-2.5">
                 <span class="rounded-lg bg-red-50 border border-red-200 px-3 py-1 text-xs font-black text-red-700">
-                    LMS UKRI
+                    LMSKU
                 </span>
                 <span class="text-xs font-semibold text-slate-500">
                     Sistem Pembelajaran Digital Terintegrasi

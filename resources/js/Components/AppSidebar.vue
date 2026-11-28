@@ -122,7 +122,7 @@ const isCourseActive = (courseId) => {
                 />
                 <div v-if="!isCollapsed" class="flex flex-col min-w-0 transition-opacity duration-200">
                     <span class="text-lg font-black tracking-tight text-slate-900 truncate">
-                        LMS <span class="text-red-700">UKRI</span>
+                        LMS<span class="text-red-700">KU</span>
                     </span>
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
                         {{ roleBadge.subBrand }}

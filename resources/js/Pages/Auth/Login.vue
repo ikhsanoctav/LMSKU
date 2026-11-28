@@ -38,7 +38,7 @@ const submit = () => {
 
 <template>
     <GuestLayout :card="false">
-        <Head title="Masuk Portal LMS" />
+        <Head title="Masuk Portal LMSKU" />
 
         <div class="w-full max-w-[860px] mx-auto my-auto -translate-y-4 sm:-translate-y-8 py-2 sm:py-4 px-2">
             <!-- Main Dual-Column Container (Compact & Balanced) -->
@@ -60,7 +60,7 @@ const submit = () => {
                     <div class="relative z-10 py-4">
                         <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-bold text-white tracking-wide shadow-sm mb-5">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Portal LMS 2025/2026</span>
+                            <span>Portal LMSKU 2025/2026</span>
                         </div>
 
                         <div class="flex items-center gap-3.5 mb-5">
@@ -71,7 +71,7 @@ const submit = () => {
                             />
                             <div>
                                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-                                    LMS <span class="text-red-400">UKRI</span>
+                                    LMS<span class="text-red-400">KU</span>
                                 </h1>
                                 <p class="text-xs font-bold text-white/85 uppercase tracking-wider mt-0.5">
                                     Digital Learning Hub
