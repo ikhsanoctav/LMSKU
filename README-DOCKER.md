@@ -1,6 +1,6 @@
 # 🐳 Petunjuk Menjalankan LMSKU Menggunakan Docker
 
-Dokumentasi ini menjelaskan langkah-langkah untuk menjalankan aplikasi **LMSKU (Universitas Kebangsaan Republik Indonesia)** yang terintegrasi (Laravel 13, Inertia.js Vue 3, PostgreSQL 16, Nginx, PHP-FPM 8.4) secara terisolasi dan mudah di dalam container Docker.
+Dokumentasi ini menjelaskan langkah-langkah untuk menjalankan aplikasi **LMSKU** yang terintegrasi (Laravel 13, Inertia.js Vue 3, PostgreSQL 16, Nginx, PHP-FPM 8.4) secara terisolasi dan mudah di dalam container Docker.
 
 ---
 
@@ -20,7 +20,7 @@ docker compose up -d --build
 Container akan secara otomatis:
 1. Mengompilasi frontend Vue 3 + Tailwind CSS + Vite ke dalam aset statis production yang optimal.
 2. Memasang seluruh dependensi PHP / Composer secara teroptimasi (`--optimize-autoloader`).
-3. Menyiapkan database PostgreSQL 16 (`lms_ukri`).
+3. Menyiapkan database PostgreSQL 16 (`lms_db`).
 4. Menjalankan migrasi database lengkap (`php artisan migrate --force`).
 5. Mengisi data awal (*seeders*) akun Superadmin, Admin IT/BAAK, Dosen, Mahasiswa, Roster perkuliahan, Presensi, dan Materi perkuliahan (`php artisan db:seed --force`).
 6. Membuat symlink penyimpanan berkas (`php artisan storage:link --force`) dan konfigurasi Nginx langsung untuk berkas modul/tugas mahasiswa.
