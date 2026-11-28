@@ -129,10 +129,12 @@ class User extends Authenticatable
 
     public function canManageCourse(Course $course): bool
     {
-        if ($this->isAdmin()) {
+        // Super Admin dan Staf Akademik (BAAK) memiliki hak supervisi kurikulum
+        if ($this->isSuperAdmin() || $this->isAcademic()) {
             return true;
         }
 
+        // Dosen Pengampu hanya berhak mengelola mata kuliah yang ditugaskan kepadanya
         return $this->isLecturer() && (int) $course->lecturer_id === (int) $this->id;
     }
 

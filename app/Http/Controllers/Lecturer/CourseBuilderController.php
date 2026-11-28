@@ -259,4 +259,45 @@ class CourseBuilderController extends Controller
 
         return back()->with('success', 'Data presensi Pertemuan '.$session->session_number.' berhasil disinkronkan dari SIAKAD.');
     }
+
+    /**
+     * Buka sesi presensi mandiri dengan token OTP 6 digit.
+     */
+    public function openAttendance(Request $request, Course $course, CourseSession $session): RedirectResponse
+    {
+        abort_unless($request->user()->canManageCourse($course), 403, 'Anda tidak memiliki hak akses untuk mengelola mata kuliah ini.');
+        abort_unless((int) $session->course_id === (int) $course->id, 404);
+
+        $duration = (int) $request->input('duration_minutes', 15);
+        if ($duration < 5 || $duration > 180) {
+            $duration = 15;
+        }
+
+        $token = strtoupper(substr(str_shuffle('23456789ABCDEFGHJKLMNPQRSTUVWXYZ'), 0, 6));
+
+        $session->update([
+            'attendance_token' => $token,
+            'attendance_open_until' => now()->addMinutes($duration),
+            'is_attendance_open' => true,
+        ]);
+
+        return back()->with('success', "Presensi Pertemuan ke-{$session->session_number} berhasil dibuka. Kode Token OTP: [{$token}] aktif selama {$duration} menit.");
+    }
+
+    /**
+     * Tutup sesi presensi mandiri.
+     */
+    public function closeAttendance(Request $request, Course $course, CourseSession $session): RedirectResponse
+    {
+        abort_unless($request->user()->canManageCourse($course), 403, 'Anda tidak memiliki hak akses untuk mengelola mata kuliah ini.');
+        abort_unless((int) $session->course_id === (int) $course->id, 404);
+
+        $session->update([
+            'is_attendance_open' => false,
+            'attendance_token' => null,
+            'attendance_open_until' => now(),
+        ]);
+
+        return back()->with('success', "Sesi presensi Pertemuan ke-{$session->session_number} telah ditutup.");
+    }
 }

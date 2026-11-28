@@ -242,4 +242,51 @@ class LecturerModuleTest extends TestCase
         $this->assertNotNull($firstSession);
         $this->assertNotNull($firstSession->siakad_bap_id);
     }
+
+    public function test_lecturer_can_submit_grades_for_approval(): void
+    {
+        $response = $this->actingAs($this->lecturer)->post('/lecturer/courses/'.$this->course->id.'/gradebook/submit-approval');
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->course->refresh();
+        $this->assertEquals('submitted', $this->course->grade_status);
+        $this->assertNotNull($this->course->grade_submitted_at);
+    }
+
+    public function test_academic_can_approve_submitted_grades(): void
+    {
+        $akademik = User::where('role', 'akademik')->first();
+        $this->assertNotNull($akademik);
+
+        $this->course->update(['grade_status' => 'submitted']);
+
+        $response = $this->actingAs($akademik)->post('/admin/courses/'.$this->course->id.'/grades/approve');
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->course->refresh();
+        $this->assertEquals('approved', $this->course->grade_status);
+        $this->assertNotNull($this->course->grade_approved_at);
+    }
+
+    public function test_academic_can_reject_grades_with_revision_notes(): void
+    {
+        $akademik = User::where('role', 'akademik')->first();
+
+        $this->course->update(['grade_status' => 'submitted']);
+
+        $response = $this->actingAs($akademik)->post('/admin/courses/'.$this->course->id.'/grades/reject', [
+            'notes' => 'Mohon cek kembali bobot tugas 3 dan nilai UTS yang belum lengkap.',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->course->refresh();
+        $this->assertEquals('rejected', $this->course->grade_status);
+        $this->assertEquals('Mohon cek kembali bobot tugas 3 dan nilai UTS yang belum lengkap.', $this->course->grade_rejection_notes);
+    }
 }

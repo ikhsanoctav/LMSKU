@@ -7,7 +7,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.4+-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
 [![REST API](https://img.shields.io/badge/REST_API-SIAKAD_Integrated-0052CC?style=for-the-badge&logo=fastapi&logoColor=white)](https://laravel.com)
-[![Tests Passing](https://img.shields.io/badge/Tests-71%20Passing-brightgreen?style=for-the-badge&logo=phpunit&logoColor=white)](tests)
+[![Tests Passing](https://img.shields.io/badge/Tests-78%20Passing-brightgreen?style=for-the-badge&logo=phpunit&logoColor=white)](tests)
 
 ---
 
@@ -84,7 +84,22 @@ Berikut adalah dokumentasi visual fitur-fitur utama sistem:
   - **UAS**: 40%
 - Ekspor rekapitulasi nilai dan presensi mahasiswa ke format Excel (`.xlsx`) dan PDF siap cetak untuk BAAK & Fakultas.
 
-### 6. 💬 Pusat Bantuan WhatsApp & Helpdesk
+### 6. 🛡️ Validasi Anti-Bentrok Jadwal & Ruang (*Smart Scheduling Anti-Collision*)
+- Deteksi otomatis tumpang tindih waktu (*overlapping time range*) pada hari yang sama.
+- Mencegah alokasi ruangan kuliah yang sama dipakai oleh dua kelas berbeda secara bersamaan (*Room Conflict Prevention*).
+- Mencegah seorang dosen dijadwalkan mengajar dua kelas berbeda di waktu yang bertabrakan (*Lecturer Conflict Prevention*).
+
+### 7. 🔑 Presensi Mandiri Mahasiswa (OTP 6-Karakter) & Syarat Kelayakan UAS (75%)
+- Dosen pengampu dapat membuka sesi absensi dengan durasi waktu (misal: 15–30 menit) dan menghasilkan kode OTP unik 6-karakter.
+- Mahasiswa melakukan *self-attendance* mandiri melalui antarmuka web dengan memasukkan kode OTP aktif.
+- Kalkulasi otomatis rasio kehadiran mahasiswa dengan ambang batas minimal $\ge 75\%$ untuk berhak mengikuti Ujian Akhir Semester (UAS). Jika kehadiran di bawah 75%, status mahasiswa ditandai *Ineligible for UAS*.
+
+### 8. 📑 Alur Persetujuan Nilai Akhir Bertingkat (*Grade Approval Workflow*)
+- **Dosen Pengampu**: Mengunci nilai akhir dan mengirim pengajuan persetujuan (*Submit for Approval*). Status beralih ke `submitted`.
+- **BAAK / Akademik**: Memeriksa kelengkapan nilai, dengan hak menyetujui (*Approve*) atau mengembalikan dengan catatan revisi (*Reject with Revision Notes*).
+- **Sinkronisasi SIAKAD**: Hanya nilai yang telah berstatus `approved` yang dapat disinkronkan ke SIAKAD.
+
+### 9. 💬 Pusat Bantuan WhatsApp & Helpdesk
 - Widget *Floating Action Button (FAB)* responsif di pojok kanan bawah.
 - Tautan langsung ke WhatsApp Helpdesk Akademik dengan format pesan otomatis mencakup Nama Pengguna, Role, dan kendala sistem.
 
@@ -112,7 +127,7 @@ Sistem mengadopsi kontrol akses berbasis peran (*Role-Based Access Control*):
 - **Styling**: [Tailwind CSS](https://tailwindcss.com) + Lucide Icons
 - **Database**: PostgreSQL / MySQL / SQLite
 - **Authentication**: Laravel Session & Token-based API Authentication
-- **Testing**: PHPUnit & Laravel Feature Test Suites (71 Tests Passing)
+- **Testing**: PHPUnit & Laravel Feature Test Suites (78 Tests Passing, 436 Assertions)
 
 ---
 
@@ -183,7 +198,7 @@ Buka browser dan akses: **`http://localhost:8000`**
 
 ## 🧪 Menjalankan Pengujian (Testing)
 
-Proyek ini dilengkapi dengan cakupan pengujian komprehensif (71 feature & unit tests) untuk memastikan stabilitas sistem:
+Proyek ini dilengkapi dengan cakupan pengujian komprehensif (78 feature & unit tests, 436 assertions) untuk memastikan stabilitas sistem:
 
 ```bash
 # Menjalankan seluruh test suite

@@ -145,4 +145,51 @@ class StudentModuleTest extends TestCase
 
         $response->assertSessionHasErrors('file');
     }
+
+    public function test_student_can_self_attend_with_valid_otp_token(): void
+    {
+        $session = $this->course->sessions()->first();
+        $this->assertNotNull($session);
+
+        // 1. Dosen membuka sesi presensi dengan token OTP
+        $this->actingAs($this->lecturer)->post("/lecturer/courses/{$this->course->id}/sessions/{$session->id}/open-attendance", [
+            'duration_minutes' => 30,
+        ]);
+
+        $session->refresh();
+        $this->assertTrue($session->isAttendanceActive());
+        $token = $session->attendance_token;
+        $this->assertNotNull($token);
+
+        // 2. Mahasiswa melakukan presensi mandiri dengan token yang tepat
+        $response = $this->actingAs($this->student)->post("/student/courses/{$this->course->id}/sessions/{$session->id}/self-attend", [
+            'token' => $token,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('session_attendances', [
+            'course_session_id' => $session->id,
+            'student_id' => $this->student->id,
+            'status' => 'hadir',
+        ]);
+    }
+
+    public function test_student_cannot_self_attend_with_invalid_or_expired_token(): void
+    {
+        $session = $this->course->sessions()->first();
+
+        // Sesi presensi ditutup
+        $session->update([
+            'is_attendance_open' => false,
+            'attendance_token' => null,
+        ]);
+
+        $response = $this->actingAs($this->student)->post("/student/courses/{$this->course->id}/sessions/{$session->id}/self-attend", [
+            'token' => 'WRONG1',
+        ]);
+
+        $response->assertSessionHasErrors('token');
+    }
 }

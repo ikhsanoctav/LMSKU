@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
 use App\Models\Course;
+use App\Models\CourseSession;
 use App\Models\SessionAttendance;
 use App\Services\SiakadSyncService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -134,6 +136,8 @@ class CourseController extends Controller
                 'scheduled_at' => $session->scheduled_at ? $session->scheduled_at->format('d M Y') : null,
                 'is_uts' => $session->is_uts,
                 'is_uas' => $session->is_uas,
+                'is_attendance_open' => $session->isAttendanceActive(),
+                'attendance_open_until' => $session->attendance_open_until ? $session->attendance_open_until->format('H:i WIB') : null,
                 'attendance' => $attendanceData,
                 'materials' => $session->materials->map(function ($material) use ($resolveFileUrl) {
                     return [
@@ -186,6 +190,8 @@ class CourseController extends Controller
             'stats' => [
                 'total_sessions' => 16,
                 'attendance_rate' => $attendanceRate,
+                'is_uas_eligible' => $attendanceRate >= 75,
+                'uas_eligibility_message' => $attendanceRate >= 75 ? 'Memenuhi Syarat Mengikuti UAS' : 'Peringatan: Kehadiran di bawah 75%, tidak memenuhi syarat UAS',
                 'total_attended' => $totalHadir,
                 'total_recorded_sessions' => $totalRecorded,
                 'total_assignments' => $totalAssignments,
@@ -251,5 +257,51 @@ class CourseController extends Controller
         );
 
         return back()->with('success', 'Tugas berhasil dikumpulkan.');
+    }
+
+    /**
+     * Presensi mandiri mahasiswa dengan memasukkan kode token OTP dari dosen.
+     */
+    public function selfAttend(Request $request, Course $course, CourseSession $session): RedirectResponse
+    {
+        abort_unless((int) $session->course_id === (int) $course->id, 404);
+
+        // Pastikan mahasiswa terdaftar aktif di kelas
+        $isEnrolled = $course->enrollments()
+            ->where('student_id', $request->user()->id)
+            ->where('status', 'active')
+            ->exists();
+
+        abort_unless($isEnrolled, 403, 'Anda tidak terdaftar sebagai peserta aktif di mata kuliah ini.');
+
+        $validated = $request->validate([
+            'token' => ['required', 'string', 'max:10'],
+        ], [
+            'token.required' => 'Kode token presensi wajib diisi.',
+        ]);
+
+        if (! $session->isAttendanceActive()) {
+            throw ValidationException::withMessages([
+                'token' => 'Sesi presensi mandiri untuk pertemuan ini sedang ditutup atau waktu pengisian telah berakhir.',
+            ]);
+        }
+
+        if (strtoupper(trim($validated['token'])) !== strtoupper((string) $session->attendance_token)) {
+            throw ValidationException::withMessages([
+                'token' => 'Kode token presensi tidak cocok. Silakan minta kode terbaru yang dibagikan oleh dosen di kelas.',
+            ]);
+        }
+
+        SessionAttendance::updateOrCreate(
+            ['course_session_id' => $session->id, 'student_id' => $request->user()->id],
+            [
+                'status' => 'hadir',
+                'check_in_at' => now(),
+                'notes' => 'Presensi Mandiri via Token OTP LMSKU',
+                'synced_at' => now(),
+            ]
+        );
+
+        return back()->with('success', "Presensi Pertemuan ke-{$session->session_number} berhasil diverifikasi. Status Anda: HADIR.");
     }
 }

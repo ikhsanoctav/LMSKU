@@ -18,6 +18,8 @@ class UserController extends Controller
      */
     public function index(Request $request): Response
     {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Hanya Super Administrator yang berhak mengelola data akun dan peran sistem.');
+
         $roleFilter = $request->query('role', 'all');
         $search = $request->query('search', '');
 
@@ -167,6 +169,8 @@ class UserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Hanya Super Administrator yang berhak menambah pengguna baru.');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -238,6 +242,8 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Hanya Super Administrator yang berhak memperbarui data pengguna.');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
@@ -308,6 +314,8 @@ class UserController extends Controller
      */
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Hanya Super Administrator yang berhak menghapus pengguna.');
+
         if ($request->user()->id === $user->id) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.');
         }

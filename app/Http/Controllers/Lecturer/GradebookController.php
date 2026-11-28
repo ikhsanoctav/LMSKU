@@ -108,6 +108,26 @@ class GradebookController extends Controller
     }
 
     /**
+     * Ajukan Rekapitulasi Nilai Akhir ke Bagian Akademik (BAAK) untuk Diverifikasi.
+     */
+    public function submitForApproval(Request $request, Course $course): RedirectResponse
+    {
+        abort_unless($request->user()->canManageCourse($course), 403, 'Anda tidak memiliki hak akses untuk mengelola mata kuliah ini.');
+
+        if ($course->grade_status === 'synced') {
+            return back()->with('error', 'Nilai yang telah disinkronkan ke SIAKAD tidak dapat diajukan ulang tanpa izin BAAK.');
+        }
+
+        $course->update([
+            'grade_status' => 'submitted',
+            'grade_submitted_at' => now(),
+            'grade_rejection_notes' => null,
+        ]);
+
+        return back()->with('success', 'Rekapitulasi nilai akhir berhasil diajukan ke Bagian Akademik (BAAK) untuk diverifikasi dan disetujui.');
+    }
+
+    /**
      * Kunci / Buka Kunci Nilai (Read-Only sebelum dikirim ke SIAKAD).
      */
     public function toggleLock(Request $request, Course $course): RedirectResponse

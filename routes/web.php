@@ -94,6 +94,8 @@ Route::middleware(['auth', 'role:dosen,lecturer,superadmin,admin'])
         Route::post('/courses/{course}/sessions', [CourseBuilderController::class, 'storeSession'])->name('courses.sessions.store');
         Route::put('/courses/{course}/sessions/{session}', [CourseBuilderController::class, 'updateSession'])->name('courses.sessions.update');
         Route::post('/courses/{course}/sessions/{session}/materials', [CourseBuilderController::class, 'storeMaterial'])->name('courses.sessions.materials.store');
+        Route::post('/courses/{course}/sessions/{session}/open-attendance', [CourseBuilderController::class, 'openAttendance'])->name('courses.sessions.attendance.open');
+        Route::post('/courses/{course}/sessions/{session}/close-attendance', [CourseBuilderController::class, 'closeAttendance'])->name('courses.sessions.attendance.close');
         Route::post('/courses/{course}/sessions/{session}/sync-attendance', [CourseBuilderController::class, 'syncSessionAttendance'])->name('courses.sessions.attendance.sync');
         Route::post('/courses/{course}/sync-siakad-sessions', [CourseBuilderController::class, 'syncSessionsFromSiakad'])->name('courses.sessions.siakad.sync');
         Route::patch('/materials/{material}/visibility', [CourseBuilderController::class, 'updateVisibility'])->name('materials.visibility');
@@ -110,6 +112,7 @@ Route::middleware(['auth', 'role:dosen,lecturer,superadmin,admin'])
         // D. Buku Nilai & Sinkronisasi Nilai Akhir ke SIAKAD
         Route::get('/courses/{course}/gradebook', [GradebookController::class, 'show'])->name('courses.gradebook');
         Route::post('/courses/{course}/gradebook/lock', [GradebookController::class, 'toggleLock'])->name('courses.gradebook.lock');
+        Route::post('/courses/{course}/gradebook/submit-approval', [GradebookController::class, 'submitForApproval'])->name('courses.gradebook.submit-approval');
         Route::post('/courses/{course}/gradebook/sync-siakad', [GradebookController::class, 'syncToSiakad'])->name('courses.gradebook.sync');
     });
 
@@ -123,6 +126,7 @@ Route::middleware(['auth', 'role:mahasiswa,superadmin,admin'])
     ->group(function () {
         Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
         Route::get('/courses/{course}', [StudentCourseController::class, 'show'])->name('courses.show');
+        Route::post('/courses/{course}/sessions/{session}/self-attend', [StudentCourseController::class, 'selfAttend'])->name('courses.sessions.self-attend');
         Route::post('/assignments/{assignment}/submit', [StudentCourseController::class, 'submitAssignment'])->name('assignments.submit');
     });
 
@@ -134,35 +138,43 @@ Route::middleware(['auth', 'role:superadmin,admin,akademik,tu'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        // A. Ringkasan & Sinkronisasi SIAKAD
+        // A. Ringkasan Dasbor Administrasi (Semua Staf Admin/BAAK/TU)
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/sync-logs', [AdminSyncLogController::class, 'index'])->name('sync-logs');
-        Route::post('/sync-logs/{log}/resync', [AdminSyncLogController::class, 'forceResync'])->name('sync-logs.resync');
-        Route::get('/provisioning', [AdminProvisioningController::class, 'index'])->name('provisioning');
-        Route::post('/provisioning/trigger', [AdminProvisioningController::class, 'trigger'])->name('provisioning.trigger');
 
-        // B. Manajemen Pengguna 5 Peran (User & Role Management)
-        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
-        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
-        Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
-        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+        // B. Tata Usaha (TU), Akademik (BAAK), & Superadmin: Jadwal Perkuliahan & Roster Kelas
+        Route::middleware(['role:superadmin,admin,akademik,tu'])->group(function () {
+            // Pengaturan Jadwal Perkuliahan
+            Route::get('/schedules', [AdminScheduleController::class, 'index'])->name('schedules.index');
+            Route::put('/schedules/{course}', [AdminScheduleController::class, 'update'])->name('schedules.update');
 
-        // C. Master Kelembagaan: Fakultas, Program Studi & Dosen UKRI (Superadmin & BAAK/Akademik)
-        Route::get('/institutions', [AdminInstitutionController::class, 'index'])->name('institutions.index');
+            // Input Mahasiswa & Kelola Roster Kelas
+            Route::get('/rosters', [AdminRosterEnrollmentController::class, 'index'])->name('rosters.index');
+            Route::get('/rosters/{course}', [AdminRosterEnrollmentController::class, 'show'])->name('rosters.show');
+            Route::post('/rosters/{course}/students', [AdminRosterEnrollmentController::class, 'storeStudentAndEnroll'])->name('rosters.store-student');
+            Route::post('/rosters/{course}/enroll', [AdminRosterEnrollmentController::class, 'enrollExisting'])->name('rosters.enroll-existing');
+            Route::delete('/rosters/{course}/students/{student}', [AdminRosterEnrollmentController::class, 'unenroll'])->name('rosters.unenroll');
+        });
 
-        // C. Pengaturan Jadwal Perkuliahan Sesuai SIAKAD (TU, Akademik, Superadmin)
-        Route::get('/schedules', [AdminScheduleController::class, 'index'])->name('schedules.index');
-        Route::put('/schedules/{course}', [AdminScheduleController::class, 'update'])->name('schedules.update');
+        // C. Bagian Akademik (BAAK) & Superadmin: Master Data, Monitoring 16 Pertemuan & Integrasi
+        Route::middleware(['role:superadmin,admin,akademik'])->group(function () {
+            Route::get('/institutions', [AdminInstitutionController::class, 'index'])->name('institutions.index');
+            Route::get('/monitoring', [AdminAcademicMonitoringController::class, 'index'])->name('monitoring.index');
+            Route::post('/courses/{course}/grades/approve', [AdminAcademicMonitoringController::class, 'approveGrades'])->name('grades.approve');
+            Route::post('/courses/{course}/grades/reject', [AdminAcademicMonitoringController::class, 'rejectGrades'])->name('grades.reject');
+            Route::post('/courses/{course}/grades/sync', [AdminAcademicMonitoringController::class, 'syncGrades'])->name('grades.sync');
+            Route::get('/provisioning', [AdminProvisioningController::class, 'index'])->name('provisioning');
+            Route::post('/provisioning/trigger', [AdminProvisioningController::class, 'trigger'])->name('provisioning.trigger');
+            Route::get('/sync-logs', [AdminSyncLogController::class, 'index'])->name('sync-logs');
+            Route::post('/sync-logs/{log}/resync', [AdminSyncLogController::class, 'forceResync'])->name('sync-logs.resync');
+        });
 
-        // D. Input Mahasiswa & Kelola Roster Kelas (TU, Akademik, Superadmin)
-        Route::get('/rosters', [AdminRosterEnrollmentController::class, 'index'])->name('rosters.index');
-        Route::get('/rosters/{course}', [AdminRosterEnrollmentController::class, 'show'])->name('rosters.show');
-        Route::post('/rosters/{course}/students', [AdminRosterEnrollmentController::class, 'storeStudentAndEnroll'])->name('rosters.store-student');
-        Route::post('/rosters/{course}/enroll', [AdminRosterEnrollmentController::class, 'enrollExisting'])->name('rosters.enroll-existing');
-        Route::delete('/rosters/{course}/students/{student}', [AdminRosterEnrollmentController::class, 'unenroll'])->name('rosters.unenroll');
-
-        // E. Monitoring Akademik 16 Pertemuan & Nilai (BAAK & Superadmin)
-        Route::get('/monitoring', [AdminAcademicMonitoringController::class, 'index'])->name('monitoring.index');
+        // D. Khusus Super Administrator: Manajemen Pengguna & Hak Akses 5 Role
+        Route::middleware(['role:superadmin,admin'])->group(function () {
+            Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+            Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+            Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+            Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+        });
     });
 
 // =========================================================================

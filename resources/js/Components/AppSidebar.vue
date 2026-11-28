@@ -298,8 +298,9 @@ const isCourseActive = (courseId) => {
                             </div>
                         </Link>
 
-                        <!-- Manajemen Pengguna & 5 Role -->
+                        <!-- Manajemen Pengguna & 5 Role (Khusus Super Admin) -->
                         <Link
+                            v-if="isSuperAdmin"
                             :href="route('admin.users.index')"
                             :class="[
                                 'group relative flex items-center rounded-xl text-xs font-bold transition',

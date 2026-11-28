@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -89,8 +90,70 @@ class ScheduleController extends Controller
             'siakad_class_id' => ['nullable', 'string', 'max:100'],
         ]);
 
+        $newTimeRange = $this->parseTimeRange($validated['schedule_time']);
+
+        if ($newTimeRange) {
+            // 1. Deteksi Bentrok Ruangan (Room Clash) pada hari yang sama
+            $roomConflicts = Course::where('id', '!=', $course->id)
+                ->where('schedule_day', $validated['schedule_day'])
+                ->where('room', $validated['room'])
+                ->get();
+
+            foreach ($roomConflicts as $conflict) {
+                $conflictRange = $this->parseTimeRange($conflict->schedule_time);
+                if ($conflictRange && $this->isOverlapping($newTimeRange, $conflictRange)) {
+                    throw ValidationException::withMessages([
+                        'room' => "Bentrok Ruangan! Ruang \"{$validated['room']}\" sudah digunakan oleh kelas {$conflict->code} - {$conflict->name} ({$conflict->class_code}) pada hari {$validated['schedule_day']} pukul {$conflict->schedule_time}.",
+                    ]);
+                }
+            }
+
+            // 2. Deteksi Bentrok Dosen (Lecturer Clash) pada hari yang sama
+            if (! empty($validated['lecturer_id'])) {
+                $lecturerConflicts = Course::where('id', '!=', $course->id)
+                    ->where('schedule_day', $validated['schedule_day'])
+                    ->where('lecturer_id', $validated['lecturer_id'])
+                    ->get();
+
+                foreach ($lecturerConflicts as $conflict) {
+                    $conflictRange = $this->parseTimeRange($conflict->schedule_time);
+                    if ($conflictRange && $this->isOverlapping($newTimeRange, $conflictRange)) {
+                        $lecturer = User::find($validated['lecturer_id']);
+                        $lecturerName = $lecturer ? $lecturer->name : 'Dosen bersangkutan';
+                        throw ValidationException::withMessages([
+                            'lecturer_id' => "Bentrok Dosen! {$lecturerName} sudah memiliki jadwal mengajar kelas {$conflict->code} - {$conflict->name} ({$conflict->class_code}) pada hari {$validated['schedule_day']} pukul {$conflict->schedule_time}.",
+                        ]);
+                    }
+                }
+            }
+        }
+
         $course->update($validated);
 
-        return back()->with('success', "Jadwal untuk kelas {$course->code} - {$course->name} ({$course->class_code}) berhasil diperbarui sesuai SIAKAD.");
+        return back()->with('success', "Jadwal untuk kelas {$course->code} - {$course->name} ({$course->class_code}) berhasil diperbarui dan divalidasi.");
+    }
+
+    /**
+     * Parse rentang waktu "HH:mm - HH:mm" ke timestamp Unix referensi untuk deteksi irisan waktu.
+     */
+    protected function parseTimeRange(string $timeRange): ?array
+    {
+        if (preg_match('/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/', $timeRange, $matches)) {
+            $start = strtotime('1970-01-01 '.$matches[1]);
+            $end = strtotime('1970-01-01 '.$matches[2]);
+            if ($start && $end && $start < $end) {
+                return ['start' => $start, 'end' => $end];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Periksa apakah dua interval waktu saling beririsan (overlap).
+     */
+    protected function isOverlapping(array $rangeA, array $rangeB): bool
+    {
+        return ($rangeA['start'] < $rangeB['end']) && ($rangeA['end'] > $rangeB['start']);
     }
 }

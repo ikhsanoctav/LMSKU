@@ -28,6 +28,9 @@ class Course extends Model
         'lecturer_id',
         'siakad_class_id',
         'grade_status',
+        'grade_submitted_at',
+        'grade_approved_at',
+        'grade_rejection_notes',
         'grade_synced_at',
     ];
 
@@ -35,6 +38,8 @@ class Course extends Model
     {
         return [
             'credits' => 'integer',
+            'grade_submitted_at' => 'datetime',
+            'grade_approved_at' => 'datetime',
             'grade_synced_at' => 'datetime',
         ];
     }
