@@ -87,3 +87,43 @@ APP_PORT=8080
 FORWARD_DB_PORT=5433
 ```
 Lalu jalankan `docker compose up -d`. Aplikasi akan dapat diakses di `http://localhost:8080`.
+
+---
+
+## 👤 3. Akun Demo & Kredensial
+
+Setelah seeder berjalan, semua akun berikut tersedia untuk mencoba setiap peran (*role*) secara penuh.
+
+> **Password semua akun:** `password`
+
+### 🔑 Akun Admin & Staf
+
+| Role | Email | Nama |
+|------|-------|------|
+| **Super Admin** | `superadmin@ukri.ac.id` | Super Administrator LMS |
+| **Admin IT** | `admin@ukri.ac.id` | Administrator IT & BAAK |
+| **Akademik (BAAK)** | `akademik@ukri.ac.id` | Staf Bagian Akademik (BAAK) |
+| **Tata Usaha (TU)** | `tu@ukri.ac.id` | Staf Tata Usaha FAST |
+
+### 🎓 Akun Dosen
+
+| Dosen | Email | Nama Lengkap | Kelas Diampu |
+|-------|-------|-------------|--------------|
+| Dosen 1 | `dosen@ukri.ac.id` | Dr. Ir. H. Ahmad Fauzi, M.T. | IF-301, IF-304 |
+| Dosen 2 | `dosen.siti@ukri.ac.id` | Dr. Siti Nurhaliza, S.Kom., M.Cs. | IF-402, IF-308 |
+| Dosen 3 | `dosen.budi@ukri.ac.id` | Budi Hartono, S.T., M.Kom. | IF-405, IF-202 |
+| Dosen 4 | `ratna.k@ukri.ac.id` | Ratna Kusumawati, S.T., M.Kom. | SI-201, SI-305 |
+
+### 🧑‍🎓 Akun Mahasiswa
+
+| Mahasiswa | Email | Nama | NPM |
+|-----------|-------|------|-----|
+| Mahasiswa 1 | `mahasiswa@ukri.ac.id` | Mahasiswa Utama LMS | 2210631170000 |
+| Mahasiswa 2 | `aditya.p@mhs.ukri.ac.id` | Aditya Pratama | 2210631170001 |
+| Mahasiswa 3 | `dwi.l@mhs.ukri.ac.id` | Dwi Lestari | 2210631170004 |
+| Mahasiswa 4 | `gita.g@mhs.ukri.ac.id` | Gita Gutawa | 2210631170002 |
+| Mahasiswa 5 | `farhan.r@mhs.ukri.ac.id` | Farhan Ramadhan | 2210631170003 |
+| Mahasiswa 6 | `chairul.a@mhs.ukri.ac.id` | Chairul Anwar | 2210631170005 |
+| Mahasiswa 7 | `maya.s@mhs.ukri.ac.id` | Maya Sari | 2210631170006 |
+
+> **Catatan:** Setiap dosen hanya dapat melihat notifikasi, daftar kelas, dan data aktivitas yang terkait dengan kelas yang diampu masing-masing. Isolasi data per akun dosen sudah diterapkan penuh.
