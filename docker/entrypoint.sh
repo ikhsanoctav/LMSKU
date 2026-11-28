@@ -53,8 +53,9 @@ echo "==> Creating storage symlink..."
 rm -rf /var/www/html/public/storage 2>/dev/null || true
 php artisan storage:link --force || true
 
-# Clear any residual bootstrap cache files
+# Clear any residual bootstrap cache files and discover packages
 rm -f /var/www/html/bootstrap/cache/*.php
+php artisan package:discover --ansi
 
 # Fix storage permissions
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
