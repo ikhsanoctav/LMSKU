@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +43,14 @@ class HandleInertiaRequests extends Middleware
             'student_courses' => $user && method_exists($user, 'isStudent') && $user->isStudent()
                 ? $user->enrolledCourses()->wherePivot('status', 'active')->select('courses.id', 'courses.code', 'courses.name', 'courses.class_code', 'courses.credits')->orderBy('courses.code')->get()
                 : [],
+            'notifications' => fn () => $user
+                ? app(NotificationService::class)->forUser($user)
+                : [
+                    'items' => [],
+                    'unread_count' => 0,
+                    'footer_text' => '',
+                    'empty_text' => '',
+                ],
         ];
     }
 }

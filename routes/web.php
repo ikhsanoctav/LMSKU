@@ -12,6 +12,7 @@ use App\Http\Controllers\Lecturer\AssignmentController;
 use App\Http\Controllers\Lecturer\CourseBuilderController;
 use App\Http\Controllers\Lecturer\DashboardController as LecturerDashboardController;
 use App\Http\Controllers\Lecturer\GradebookController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
@@ -178,10 +179,13 @@ Route::middleware(['auth', 'role:superadmin,admin,akademik,tu'])
     });
 
 // =========================================================================
-// 6. PROFIL PENGGUNA (SEMUA PERAN)
+// 6. NOTIFIKASI & PROFIL PENGGUNA (SEMUA PERAN)
 // =========================================================================
 
 Route::middleware('auth')->group(function () {
+    Route::post('/notifications/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
