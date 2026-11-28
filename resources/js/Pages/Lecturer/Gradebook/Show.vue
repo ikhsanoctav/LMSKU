@@ -40,6 +40,21 @@ const toggleLock = () => {
     }
 };
 
+const isSubmittingApproval = ref(false);
+
+// Ajukan Nilai ke BAAK
+const submitForApproval = () => {
+    if (confirm('Ajukan rekapitulasi nilai kelas ini ke BAAK untuk diverifikasi dan disahkan?')) {
+        isSubmittingApproval.value = true;
+        router.post(route('lecturer.courses.gradebook.submit-approval', props.course.id), {}, {
+            preserveScroll: true,
+            onFinish: () => {
+                isSubmittingApproval.value = false;
+            },
+        });
+    }
+};
+
 // Kirim ke SIAKAD Sekali Klik
 const openSyncModal = () => {
     isConfirmModalOpen.value = true;
@@ -104,23 +119,40 @@ const executeSyncToSiakad = () => {
                     <div class="flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-black"
                         :class="[
                             course.grade_status === 'synced' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' :
+                            course.grade_status === 'approved' ? 'bg-indigo-50 text-indigo-800 border-indigo-300' :
+                            course.grade_status === 'submitted' ? 'bg-blue-50 text-blue-800 border-blue-300' :
+                            course.grade_status === 'rejected' ? 'bg-rose-50 text-rose-800 border-rose-300' :
                             course.grade_status === 'locked' ? 'bg-amber-50 text-amber-800 border-amber-300' :
                             'bg-slate-100 text-slate-700 border-slate-300'
                         ]"
                     >
                         <span v-if="course.grade_status === 'synced'">✓ Tersinkronisasi SIAKAD</span>
+                        <span v-else-if="course.grade_status === 'approved'">✅ Disetujui BAAK (Siap Kirim)</span>
+                        <span v-else-if="course.grade_status === 'submitted'">⏳ Menunggu Persetujuan BAAK</span>
+                        <span v-else-if="course.grade_status === 'rejected'">❌ Perlu Revisi</span>
                         <span v-else-if="course.grade_status === 'locked'">🔒 Terkunci (Read-Only)</span>
                         <span v-else>✏️ Draf Penilaian</span>
                     </div>
 
                     <!-- Lock / Unlock Button -->
                     <button
-                        v-if="course.grade_status !== 'synced'"
+                        v-if="course.grade_status !== 'synced' && course.grade_status !== 'submitted'"
                         type="button"
                         @click="toggleLock"
                         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold transition shadow-sm"
                     >
                         <span>{{ course.grade_status === 'locked' ? 'Buka Kunci' : 'Kunci Nilai' }}</span>
+                    </button>
+
+                    <!-- Ajukan ke BAAK Button -->
+                    <button
+                        v-if="course.grade_status === 'draft' || course.grade_status === 'locked' || course.grade_status === 'rejected'"
+                        type="button"
+                        @click="submitForApproval"
+                        :disabled="isSubmittingApproval"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold transition shadow-sm"
+                    >
+                        <span>📤 Ajukan ke BAAK</span>
                     </button>
 
                     <!-- One-Click Sync to SIAKAD Button -->
@@ -137,6 +169,17 @@ const executeSyncToSiakad = () => {
                     </button>
                 </div>
             </div>
+        </div>
+
+        <!-- Rejection Notes Alert if any -->
+        <div v-if="course.grade_status === 'rejected' && course.grade_rejection_notes" class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-sm">
+            <div class="font-black flex items-center gap-2 mb-1 text-rose-800">
+                <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>Catatan Revisi dari BAAK:</span>
+            </div>
+            <p class="text-xs text-rose-700 pl-7">{{ course.grade_rejection_notes }}</p>
         </div>
 
         <!-- Gradebook Table (Solid Surface Minimalist Data Density) -->
