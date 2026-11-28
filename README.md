@@ -124,8 +124,8 @@ Sistem mengadopsi kontrol akses berbasis peran (*Role-Based Access Control*):
 
 ### 1. Kloning Repository
 ```bash
-git clone https://github.com/ikhsanoctav/LMS-UKRI.git
-cd LMS-UKRI
+git clone https://github.com/ikhsanoctav/LMSKU.git
+cd LMSKU
 ```
 
 ### 2. Konfigurasi Environment
