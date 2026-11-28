@@ -21,17 +21,28 @@ Aplikasi ini menggunakan arsitektur **Single Page Application (SPA)** berbasis *
 
 ## 📸 Tangkapan Layar (Screenshots)
 
-Berikut adalah beberapa tampilan fitur utama yang telah diimplementasikan:
+Berikut adalah dokumentasi visual fitur-fitur utama sistem yang telah aktif dan berjalan:
 
-| **Portal Mahasiswa & Dashboard Akademik** | **Modal Atur Jadwal & Ruangan Perkuliahan** |
+| **Portal Beranda LMS UKRI** | **Portal Autentikasi & Login Multi-Role** |
 |:---:|:---:|
-| ![Portal Mahasiswa](docs/screenshots/01-dashboard-mahasiswa-krs.png) | ![Modal Jadwal](docs/screenshots/02-modal-jadwal-ruangan.png) |
-| *Tampilan Dashboard Mahasiswa terhubung dengan KRS & SIAKAD* | *Dropdown Ruangan Kampus UKRI & Clock Time Picker* |
+| ![Portal Beranda](docs/screenshots/01-landing-page.png) | ![Portal Login](docs/screenshots/02-portal-login.png) |
+| *Halaman Beranda & Informasi Perkuliahan Terpadu UKRI* | *Sistem Otentikasi Terintegrasi untuk 5 Peran Pengguna* |
 
-| **Integrasi & Sinkronisasi SIAKAD REST API** | **Pusat Bantuan WhatsApp (Helpdesk)** |
+| **Dashboard Dosen Pengampu** | **Course Builder 16 Sesi Perkuliahan** |
 |:---:|:---:|
-| ![Sinkronisasi SIAKAD](docs/screenshots/03-sinkronisasi-siakad.png) | ![Helpdesk WA](docs/screenshots/04-pusat-bantuan-wa.png) |
-| *Sinkronisasi data perwalian dan kelas perkuliahan otomatis* | *Layanan bantuan cepat BAAK & Helpdesk terintegrasi* |
+| ![Dashboard Dosen](docs/screenshots/03-dashboard-dosen.png) | ![Course Builder](docs/screenshots/04-course-builder-16-pertemuan.png) |
+| *Statistik Mata Kuliah, Jadwal Mengajar & Roster Kelas* | *Penyusunan 16 Sesi Lengkap dengan Slot UTS & UAS* |
+
+| **Portal Mahasiswa & Perkuliahan** | **Monitoring Akademik BAAK** |
+|:---:|:---:|
+| ![Portal Mahasiswa](docs/screenshots/05-dashboard-mahasiswa.png) | ![Monitoring BAAK](docs/screenshots/06-monitoring-akademik.png) |
+| *Tampilan Dashboard Mahasiswa dengan Status Perkuliahan & KRS* | *Pemantauan Ketercapaian 16 Pertemuan Seluruh Dosen* |
+
+| **Manajemen Jadwal Perkuliahan** | **Modal Atur Jadwal & Ruangan UKRI** |
+|:---:|:---:|
+| ![Jadwal Perkuliahan](docs/screenshots/07-jadwal-perkuliahan.png) | ![Modal Ruangan & Jam](docs/screenshots/08-modal-jadwal-ruangan.png) |
+| *Sinkronisasi Data Jadwal dan Ruang Kuliah dengan SIAKAD* | *Dropdown Ruangan Kampus UKRI & Clock Time Picker Presisi* |
+
 
 ---
 
