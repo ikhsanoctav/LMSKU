@@ -549,36 +549,66 @@ const isCourseActive = (courseId) => {
                         <Link
                             :href="isStudent ? route('student.courses.show', course.id) : route('lecturer.courses.show', course.id)"
                             :class="[
-                                'group relative flex items-center rounded-xl text-xs font-bold transition',
-                                isCollapsed ? 'justify-center p-3' : 'justify-between px-3 py-2',
-                                isCourseActive(course.id)
-                                    ? 'bg-red-50 text-red-900 border border-red-200'
-                                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                                'group relative flex items-center rounded-xl transition',
+                                isCollapsed
+                                    ? (isCourseActive(course.id)
+                                        ? 'justify-center p-1.5 bg-red-50 border border-red-200'
+                                        : 'justify-center p-1.5 hover:bg-slate-100 border border-transparent')
+                                    : (isCourseActive(course.id)
+                                        ? 'justify-between px-3 py-2 text-xs font-bold bg-red-50 text-red-900 border border-red-200'
+                                        : 'justify-between px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-transparent')
                             ]"
                             :title="course.code + ' - ' + course.name"
                         >
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="rounded bg-slate-800 text-[10px] font-black text-white px-1.5 py-0.5 shrink-0">
+                            <!-- Collapsed Mode Content -->
+                            <template v-if="isCollapsed">
+                                <span
+                                    :class="[
+                                        'px-2 py-1 rounded-lg text-[10px] font-mono font-black tracking-tight text-center leading-none transition shrink-0',
+                                        isCourseActive(course.id)
+                                            ? 'bg-red-700 text-white shadow-xs'
+                                            : 'bg-slate-800 text-slate-100 group-hover:bg-slate-900'
+                                    ]"
+                                >
                                     {{ course.code }}
                                 </span>
-                                <span v-if="!isCollapsed" class="truncate text-xs">
-                                    {{ course.name }}
+                            </template>
+
+                            <!-- Expanded Mode Content -->
+                            <template v-else>
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span
+                                        :class="[
+                                            'rounded text-[10px] font-mono font-black px-1.5 py-0.5 shrink-0 transition',
+                                            isCourseActive(course.id) ? 'bg-red-700 text-white' : 'bg-slate-800 text-white'
+                                        ]"
+                                    >
+                                        {{ course.code }}
+                                    </span>
+                                    <span class="truncate text-xs font-bold" :class="isCourseActive(course.id) ? 'text-red-950 font-black' : 'text-slate-800'">
+                                        {{ course.name }}
+                                    </span>
+                                </div>
+                                <span
+                                    class="text-[10px] font-mono shrink-0 font-bold"
+                                    :class="isCourseActive(course.id) ? 'text-red-600' : 'text-slate-400'"
+                                >
+                                    {{ course.class_code || course.class_name }}
                                 </span>
-                            </div>
-                            <span
-                                v-if="!isCollapsed"
-                                class="text-[10px] font-mono text-slate-400 shrink-0"
-                            >
-                                {{ course.class_code || course.class_name }}
-                            </span>
+                            </template>
 
                             <!-- Tooltip on Collapsed -->
                             <div
                                 v-if="isCollapsed"
-                                class="absolute left-full ml-3 hidden flex-col rounded-lg bg-slate-900 px-3 py-1.5 text-xs text-white shadow-xl group-hover:flex z-50 whitespace-nowrap"
+                                class="absolute left-full ml-3 hidden flex-col rounded-xl bg-slate-900 px-3 py-2 text-xs text-white shadow-2xl group-hover:flex z-50 whitespace-nowrap border border-slate-700 pointer-events-none"
                             >
-                                <span class="font-black text-red-400">{{ course.code }} - {{ course.class_code || course.class_name }}</span>
-                                <span class="text-slate-300 text-[11px]">{{ course.name }}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-black text-red-400 font-mono tracking-tight">{{ course.code }}</span>
+                                    <span v-if="course.class_code || course.class_name" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 font-mono border border-slate-700">
+                                        Kelas {{ course.class_code || course.class_name }}
+                                    </span>
+                                </div>
+                                <span class="text-slate-200 text-xs mt-0.5 font-medium max-w-xs truncate">{{ course.name }}</span>
                             </div>
                         </Link>
 
