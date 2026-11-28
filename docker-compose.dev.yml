@@ -1,0 +1,60 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lms-ukri-app-dev
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:80"
+    environment:
+      APP_NAME: "LMS UKRI"
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:-base64:Grq3eFOxvn0b4UJkA5zQV2Gj4O3ZLj+adH2grYtrQMU=}
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:${APP_PORT:-8000}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: lms_ukri
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      RUN_SEEDERS: "true"
+    volumes:
+      - ./:/var/www/html
+      - /var/www/html/node_modules
+      - /var/www/html/vendor
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - lms-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: lms-ukri-postgres-dev
+    restart: unless-stopped
+    ports:
+      - "${FORWARD_DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: lms_ukri
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - lms_ukri_pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lms_ukri"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - lms-network
+
+networks:
+  lms-network:
+    driver: bridge
+
+volumes:
+  lms_ukri_pgdata_dev:
+    driver: local
